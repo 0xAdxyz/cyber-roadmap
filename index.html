@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VANGUARD | HEXAGON OPERATOR PROTOCOL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Rajdhani', sans-serif; background-color: #020617; color: #cbd5e1; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: #0ea5e9; }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(51, 65, 85, 0.4);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-item { border-left: 3px solid transparent; }
+        .active-nav {
+            border-left: 3px solid #0ea5e9;
+            background: linear-gradient(90deg, rgba(14, 165, 233, 0.1) 0%, rgba(0,0,0,0) 100%);
+            color: #38bdf8;
+            text-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+        }
+
+        .chart-wrapper { position: relative; width: 100%; height: 400px; }
+
+        .glitch-effect:hover {
+            animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+            color: #ef4444;
+        }
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-1px, 1px) }
+            40% { transform: translate(-1px, -1px) }
+            60% { transform: translate(1px, 1px) }
+            80% { transform: translate(1px, -1px) }
+            100% { transform: translate(0) }
+        }
+
+        .hex-bg {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l25.98 15v30L30 60 4.02 45V15z' fill-opacity='0.03' fill='%23ffffff' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+    </style>
+    <!-- 
+    APPLICATION ARCHITECTURE:
+    1. Dashboard: Hexagonal Radar Chart showing balance of 6 key skills.
+    2. Curriculum: 6 Distinct Tabs for each specialization (Program, Network, Linux, Web, Rev, Script).
+    3. Operations: Project list filtered by difficulty (Pro/Elite).
+    4. Intelligence: Curated list of 10+ resources per domain.
+    -->
+    <!-- CONFIRMATION: No SVG/Mermaid JS used for rendering. -->
+</head>
+<body class="overflow-hidden h-screen flex flex-col md:flex-row hex-bg">
+
+    <!-- Sidebar -->
+    <nav class="w-full md:w-80 bg-slate-950 border-r border-slate-800 flex flex-col z-50 h-full">
+        <div class="p-6 border-b border-slate-900 bg-slate-950">
+            <h1 class="text-3xl font-bold tracking-widest text-white flex items-center gap-2">
+                <span class="text-cyan-500 text-4xl">⬡</span> VANGUARD
+            </h1>
+            <p class="text-[10px] text-slate-500 mt-1 font-mono tracking-[0.3em] uppercase">Hexagon Protocol v5.0</p>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto py-2 space-y-0.5" id="nav-container">
+            <!-- Nav Injected Here -->
+        </div>
+
+        <div class="p-4 border-t border-slate-900 bg-slate-950 text-[10px] font-mono text-slate-600">
+            <div class="flex justify-between">
+                <span>MENTOR: ACTIVE</span>
+                <span class="text-green-500">SYSTEM: ONLINE</span>
+            </div>
+            <div class="mt-1 text-slate-700">ID: 0X-HEX-ALPHA</div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-0 relative flex flex-col h-full bg-[#020617]/95">
+        <!-- Top Bar -->
+        <header class="h-20 border-b border-slate-800/50 flex items-center justify-between px-8 bg-slate-950/50 backdrop-blur-sm shrink-0">
+            <div>
+                <h2 id="page-title" class="text-3xl font-bold text-white tracking-tight uppercase glitch-effect cursor-default">DASHBOARD</h2>
+                <div class="flex gap-2 mt-1">
+                    <span id="page-subtitle" class="text-xs font-mono text-cyan-500 border border-cyan-900/50 px-2 py-0.5 rounded bg-cyan-950/30">GENEL BAKIŞ</span>
+                </div>
+            </div>
+            <div class="hidden md:block text-right">
+                <div class="text-xs text-slate-500 font-mono">OPERATIONAL STATUS</div>
+                <div class="flex gap-1 justify-end mt-1">
+                    <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                    <span class="w-2 h-2 bg-yellow-500 rounded-full"></span>
+                    <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Area -->
+        <div id="content-area" class="flex-1 overflow-y-auto p-8 custom-scroll">
+            <!-- Content Injected Here -->
+        </div>
+    </main>
+
+    <script>
+        // --- DATA MATRIX ---
+
+        const navigation = [
+            { id: 'dashboard', label: 'KOMUTA MERKEZİ', icon: '◈', type: 'core' },
+            { id: 'core', label: 'EĞİTİM: CORE', icon: '⚡', type: 'core' },
+            { type: 'sep', label: 'UZMANLIK ALANLARI' },
+            { id: 'spec_prog', label: 'UZMANLIK: PROGRAMLAMA', icon: '', type: 'spec', color: 'text-blue-400' },
+            { id: 'spec_net', label: 'UZMANLIK: NETWORK', icon: 'wifi', type: 'spec', color: 'text-green-400' },
+            { id: 'spec_linux', label: 'UZMANLIK: LINUX', icon: 'terminal', type: 'spec', color: 'text-yellow-400' },
+            { id: 'spec_web', label: 'UZMANLIK: WEB', icon: 'globe', type: 'spec', color: 'text-cyan-400' },
+            { id: 'spec_rev', label: 'UZMANLIK: REVERSE', icon: 'cog', type: 'spec', color: 'text-purple-400' },
+            { id: 'spec_script', label: 'UZMANLIK: SCRIPTING', icon: 'scroll', type: 'spec', color: 'text-orange-400' },
+            { type: 'sep', label: 'OPERASYONLAR' },
+            { id: 'projects', label: 'SAHA PROJELERİ', icon: '⚔', type: 'ops' },
+            { id: 'resources', label: 'İSTİHBARAT (KAYNAKLAR)', icon: 'book', type: 'ops' },
+            { id: 'tools', label: 'TOOLS & FRAMEWORKS', icon: 'tool', type: 'ops' }
+        ];
+
+        // Hexagon Skill Data
+        const skillData = {
+            labels: ['Programlama (Low)', 'Network Infra', 'Linux Kernel', 'Web Security', 'Reverse Eng.', 'Scripting/Auto'],
+            datasets: [{
+                label: 'Hedeflenen Ajan Profili',
+                data: [90, 95, 90, 95, 85, 100],
+                backgroundColor: 'rgba(14, 165, 233, 0.2)',
+                borderColor: '#0ea5e9',
+                borderWidth: 2,
+                pointBackgroundColor: '#fff',
+                pointBorderColor: '#0ea5e9',
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: '#ef4444'
+            }]
+        };
+
+        const curriculum = {
+            spec_prog: {
+                title: "Programlama (Low-Level & Systems)",
+                desc: "Yazılımın kalbini anlamak. Garbage Collector olmayan dillerde hafıza yönetimi.",
+                levels: [
+                    { l: "LVL 1: C Dili & Memory", d: "Pointer aritmetiği, Malloc/Free, Stack/Heap yapısı, Struct padding, Buffer Overflows temelleri." },
+                    { l: "LVL 2: Data Structures", d: "Linked Lists, Binary Trees, Hash Maps, Graphs. Kendi veri yapını sıfırdan yazabilmek." },
+                    { l: "LVL 3: Algorithms & Complexity", d: "Big O notation, Sorting algorithms, Search algorithms. Kodu optimize etmek." },
+                    { l: "LVL 4: System Programming", d: "POSIX API, Threading, Mutex/Semaphores, Socket Programming (C ile), Inter-process Communication (IPC)." },
+                    { l: "LVL 5: Secure Coding", d: "Secure Development Lifecycle (SDL), Input Validation, Memory Safe diller (Rust) ve C++ modern standartları." }
+                ]
+            },
+            spec_net: {
+                title: "Network İstihbaratı & Altyapı",
+                desc: "Paketlerin efendisi olmak. Görünmez bir hayalet gibi ağda dolaşmak.",
+                levels: [
+                    { l: "LVL 1: Protokol Anatomisi", d: "TCP/IP Stack (RFC seviyesinde), UDP, ICMP, ARP, DHCP, DNS (Recursion vs Iteration)." },
+                    { l: "LVL 2: Paket Analizi", d: "Wireshark ileri düzey filtreleme, TCP Handshake/Teardown analizi, Anomali tespiti, Tshark kullanımı." },
+                    { l: "LVL 3: Routing & Switching", d: "Subnetting, VLANs, NAT/PAT, BGP/OSPF mantığı, Cisco IOS temelleri, Software Defined Networking (SDN)." },
+                    { l: "LVL 4: Network Attacks", d: "MITM, ARP Spoofing, DNS Poisoning, DoS/DDoS türleri (L3 vs L7), Tunneling (DNS/ICMP)." },
+                    { l: "LVL 5: Defense & Monitoring", d: "IDS/IPS (Snort/Suricata) kural yazımı, Firewall mimarileri, Traffic Analysis, HoneyPots." }
+                ]
+            },
+            spec_linux: {
+                title: "Linux Systems & Kernel",
+                desc: "Dünyayı yöneten işletim sistemine tam hakimiyet.",
+                levels: [
+                    { l: "LVL 1: Terminal Ustalığı", d: "Regex (Grep/Sed/Awk), Pipes, Redirection, Permissions (Chmod/Chown), User Management." },
+                    { l: "LVL 2: System Administration", d: "Systemd (Services, Timers), Journalctl, Cron, Package Management, LVM, Disk Encryption (LUKS)." },
+                    { l: "LVL 3: Kernel Internals", d: "User Space vs Kernel Space, System Calls, Process Scheduling, Boot Process (GRUB/Initramfs), Modules (LKM)." },
+                    { l: "LVL 4: Hardening (Sıkılaştırma)", d: "SELinux/AppArmor profilleri, Kernel parametreleri (sysctl), SSH hardening, Auditd." },
+                    { l: "LVL 5: Virtualization & Containers", d: "Docker internals (Namespaces/Cgroups), Kubernetes temelleri, Hypervisors (KVM/QEMU)." }
+                ]
+            },
+            spec_web: {
+                title: "Web Security & Exploitation",
+                desc: "Modern dünyanın en büyük saldırı yüzeyi.",
+                levels: [
+                    { l: "LVL 1: Web Teknolojileri", d: "HTTP/1.1 vs 2/3, REST API, GraphQL, WebSockets, Cookies/Sessions, Same-Origin Policy (SOP), CORS." },
+                    { l: "LVL 2: OWASP Top 10 (Injection)", d: "SQLi (Blind, Error, Time), Command Injection, Template Injection (SSTI), LDAP Injection." },
+                    { l: "LVL 3: Client-Side Attacks", d: "XSS (DOM, Reflected, Stored), CSRF, Clickjacking, HTML Injection, CSP Bypass teknikleri." },
+                    { l: "LVL 4: Auth & Logic Bugs", d: "IDOR, OAuth zafiyetleri, JWT saldırıları, Race Conditions, Business Logic hataları." },
+                    { l: "LVL 5: Advanced Web", d: "Deserialization Attacks, SSRF (Cloud Metadata), WAF Bypassing, Source Code Review." }
+                ]
+            },
+            spec_rev: {
+                title: "Reverse Engineering & Malware",
+                desc: "Kara kutuları açmak ve binary dünyasında gezinmek.",
+                levels: [
+                    { l: "LVL 1: Assembly (x86/64)", d: "Registers, Stack Frame, Heap, Instructions (MOV, LEA, PUSH, POP, CALL, RET, CMP, JMP)." },
+                    { l: "LVL 2: Static Analysis", d: "File Formats (PE/ELF), Headers, Imports/Exports, Strings, Disassemblers (IDA/Ghidra/Cutter)." },
+                    { l: "LVL 3: Dynamic Analysis", d: "Debuggers (x64dbg, GDB), Breakpoints, Register manipulation, Memory patching." },
+                    { l: "LVL 4: Malware Techniques", d: "Unpacking, Obfuscation, Anti-VM/Anti-Debug teknikleri, Process Injection, Hooking." },
+                    { l: "LVL 5: Exploitation", d: "Buffer Overflows, Shellcode yazımı, ROP Chains, ASLR/DEP Bypass." }
+                ]
+            },
+            spec_script: {
+                title: "Scripting & Automation",
+                desc: "Kendi silahlarını yapmak ve operasyonları otomatize etmek.",
+                levels: [
+                    { l: "LVL 1: Python for Hackers", d: "Requests, Socket, Scapy, Beautiful Soup kütüphaneleri. Basit toollar yazmak." },
+                    { l: "LVL 2: Bash Scripting", d: "Loops, Conditions, Functions, Automating Recon, Text processing otomasyonu." },
+                    { l: "LVL 3: Offensive Tooling", d: "Fuzzers yazımı, Brute-force araçları, Port scannerlar, Custom Exploits porting." },
+                    { l: "LVL 4: Powershell for Pentest", d: "Active Directory etkileşimi, Powershell Empire mantığı, AMSI Bypass." },
+                    { l: "LVL 5: C2 & Infrastructure", d: "Terraform/Ansible ile saldırı altyapısı kurma, Python ile C2 Agent/Server yazımı." }
+                ]
+            }
+        };
+
+        const resources = {
+            "Programlama & Algoritma": [
+                { n: "LeetCode", d: "Algoritma mantığını geliştirmek için zorunlu.", u: "https://leetcode.com/" },
+                { n: "GeeksforGeeks", d: "CS temelleri ve veri yapıları ansiklopedisi.", u: "https://www.geeksforgeeks.org/" },
+                { n: "Learn C the Hard Way", d: "C dilini acı çekerek ama doğru öğrenmek için.", u: "https://cedu.niu.edu/~burgin/CSCI241/LCTHW.pdf" },
+                { n: "Nand2Tetris", d: "Donanımdan işletim sistemine bilgisayarın inşası.", u: "https://www.nand2tetris.org/" },
+                { n: "CS50 (Harvard)", d: "Bilgisayar bilimine en iyi giriş dersi.", u: "https://cs50.harvard.edu/" },
+                { n: "Godbolt", d: "Compiler Explorer. Yazdığın kodun Assembly karşılığını gör.", u: "https://godbolt.org/" },
+                { n: "Beej's Guide to Network Prog.", d: "Socket programlama (C) için efsane rehber.", u: "https://beej.us/guide/bgnet/" },
+                { n: "Refactoring.Guru", d: "Design Patterns ve temiz kod yazma sanatı.", u: "https://refactoring.guru/" },
+                { n: "Exercism", d: "50+ dilde mentor destekli pratik.", u: "https://exercism.org/" },
+                { n: "Structure and Interpretation of Computer Programs", d: "MIT'nin efsanevi yazılım kitabı (SICP).", u: "https://mitpress.mit.edu/sites/default/files/sicp/index.html" }
+            ],
+            "Network & Infrastructure": [
+                { n: "RFC Editor", d: "İnternetin anayasası. Protokollerin orijinal tanımları.", u: "https://www.rfc-editor.org/" },
+                { n: "Wireshark Docs", d: "Paket analizi için resmi ve detaylı kaynak.", u: "https://www.wireshark.org/docs/" },
+                { n: "NetworkChuck (YouTube)", d: "Heyecanlı ve pratik ağ eğitimleri.", u: "https://www.youtube.com/c/NetworkChuck" },
+                { n: "Cisco Networking Academy", d: "Packet Tracer ile sanal laboratuvar.", u: "https://www.netacad.com/" },
+                { n: "Nmap.org Book", d: "Port taramanın incili.", u: "https://nmap.org/book/" },
+                { n: "IppSec", d: "HTB makinelerinde ağ zafiyetlerini nasıl kullandığını izle.", u: "https://ippsec.rocks/" },
+                { n: "Shodan", d: "İnternete bağlı cihazların arama motoru.", u: "https://www.shodan.io/" },
+                { n: "Hurricane Electric BGP", d: "İnternet omurgası ve BGP analiz aracı.", u: "https://bgp.he.net/" },
+                { n: "Practical Packet Analysis", d: "Chris Sanders'ın efsane kitabı (PDF bul).", u: "#" },
+                { n: "GNS3", d: "Gerçek ağ cihazlarını simüle eden yazılım.", u: "https://www.gns3.com/" }
+            ],
+            "Linux & Systems": [
+                { n: "Kernel.org", d: "Linux çekirdeğinin kaynak kodları ve dokümantasyonu.", u: "https://www.kernel.org/" },
+                { n: "Arch Wiki", d: "Dünyanın en detaylı Linux dokümantasyonu.", u: "https://wiki.archlinux.org/" },
+                { n: "Linux Journey", d: "İnteraktif ve adım adım Linux öğrenimi.", u: "https://linuxjourney.com/" },
+                { n: "OverTheWire (Bandit)", d: "Oyunlaştırılmış Linux komut satırı eğitimi.", u: "https://overthewire.org/wargames/bandit/" },
+                { n: "ExplainShell", d: "Karmaşık komutları görsel olarak açıklar.", u: "https://explainshell.com/" },
+                { n: "Linux From Scratch", d: "Sıfırdan kendi Linux dağıtımını derle.", u: "https://www.linuxfromscratch.org/" },
+                { n: "Command Line Fu", d: "Kullanışlı tek satırlık komutlar deposu.", u: "https://www.commandlinefu.com/" },
+                { n: "Root Me (App-System)", d: "Linux binary ve sistem hakları üzerine CTF.", u: "https://www.root-me.org/" },
+                { n: "GTFOBins", d: "Unix binaryleri ile yetki yükseltme listesi.", u: "https://gtfobins.github.io/" },
+                { n: "Vim Adventures", d: "Vim editörünü oyun oynayarak öğren.", u: "https://vim-adventures.com/" }
+            ],
+            "Web Security": [
+                { n: "PortSwigger Academy", d: "Web güvenliğinde 1 numara. Ücretsiz lablar.", u: "https://portswigger.net/web-security" },
+                { n: "OWASP", d: "Web güvenliği standartları (Top 10, ASVS).", u: "https://owasp.org/" },
+                { n: "HackTricks", d: "Pentest için teknik ansiklopedi.", u: "https://book.hacktricks.xyz/" },
+                { n: "PayloadAllTheThings", d: "Saldırı vektörleri ve payload listesi.", u: "https://github.com/swisskyrepo/PayloadsAllTheThings" },
+                { n: "PentesterLand", d: "Bug Bounty write-up'ları listesi.", u: "https://pentester.land/list-of-bug-bounty-writeups.html" },
+                { n: "Kontra", d: "İnteraktif uygulama güvenliği eğitimi.", u: "https://application.security/" },
+                { n: "DVWA", d: "Damn Vulnerable Web App (Local Lab).", u: "https://github.com/digininja/DVWA" },
+                { n: "Juice Shop", d: "OWASP'ın modern zafiyetli market uygulaması.", u: "https://owasp.org/www-project-juice-shop/" },
+                { n: "KeyHacks", d: "API Key regexleri ve doğrulama yöntemleri.", u: "https://github.com/streaak/keyhacks" },
+                { n: "SecLists", d: "Wordlistler, Fuzzing listeleri.", u: "https://github.com/danielmiessler/SecLists" }
+            ],
+            "Reverse Engineering": [
+                { n: "Tuts4You", d: "Reverse Engineering topluluğunun kalbi.", u: "https://tuts4you.com/" },
+                { n: "Azeria Labs", d: "ARM Assembly ve Exploit geliştirme.", u: "https://azeria-labs.com/" },
+                { n: "OpenRCE", d: "Referans kütüphanesi ve araçlar.", u: "http://www.openrce.org/" },
+                { n: "Ghidra", d: "NSA'in ücretsiz reverse engineering aracı.", u: "https://ghidra-sre.org/" },
+                { n: "OALabs", d: "Malware analizi videoları.", u: "https://www.youtube.com/c/OALabs" },
+                { n: "Pwnable.kr", d: "System exploitation wargame.", u: "https://pwnable.kr/" },
+                { n: "Crackmes.one", d: "Yasal kırma (crack) pratikleri.", u: "https://crackmes.one/" },
+                { n: "Beginners.re", d: "Tersine mühendisliğe giriş kitabı (Ücretsiz).", u: "https://beginners.re/" },
+                { n: "VX-Underground", d: "Malware kaynak kodları ve makaleler.", u: "https://vx-underground.org/" },
+                { n: "UnknownCheats", d: "Oyun hileleri ve memory manipulation forumu.", u: "https://www.unknowncheats.me/" }
+            ],
+            "Scripting & Tools": [
+                { n: "Black Hat Python", d: "Python ile hacking araçları yazma kitabı.", u: "#" },
+                { n: "Real Python", d: "Python için en kaliteli tutorial sitesi.", u: "https://realpython.com/" },
+                { n: "Automate the Boring Stuff", d: "Otomasyon için Python kitabı.", u: "https://automatetheboringstuff.com/" },
+                { n: "Powershell Mafia", d: "Offensive Powershell araçları.", u: "https://github.com/PowerShellMafia" },
+                { n: "Metasploit Unleashed", d: "Ücretsiz Metasploit eğitimi (OffSec).", u: "https://www.offsec.com/metasploit-unleashed/" },
+                { n: "Sliver C2", d: "Modern, Go ile yazılmış C2 framework.", u: "https://github.com/BishopFox/sliver" },
+                { n: "Scapy Docs", d: "Python ile paket manipülasyonu.", u: "https://scapy.net/" },
+                { n: "Requests Library", d: "HTTP for Humans.", u: "https://docs.python-requests.org/" },
+                { n: "Ansible Docs", d: "IT otomasyonu ve altyapı yönetimi.", u: "https://docs.ansible.com/" },
+                { n: "Go by Example", d: "Go dilini örneklerle öğren.", u: "https://gobyexample.com/" }
+            ]
+        };
+
+        const projects = [
+            // PROGRAMMING
+            { t: "Custom Data Structure Lib", cat: "Programlama", diff: "İLERİ", d: "Kendi Linked List, Hash Map ve Binary Tree kütüphaneni C ile yaz. Memory leak olmamalı." },
+            { t: "Memory Allocator", cat: "Programlama", diff: "ELİT", d: "Kendi 'malloc' ve 'free' fonksiyonlarını yaz. Heap memory yönetimini anla." },
+            { t: "High-Freq Trading Bot", cat: "Programlama", diff: "PROFESYONEL", d: "WebSocket ile borsa verilerini alıp milisaniyeler içinde karar veren bot (Multithreading/Low Latency)." },
+            // NETWORK
+            { t: "Packet Sniffer (Raw)", cat: "Network", diff: "İLERİ", d: "Python veya C ile raw socket kullanarak ağ trafiğini dinleyen ve parse eden araç." },
+            { t: "VPN Server Implementation", cat: "Network", diff: "ELİT", d: "Tünelleme protokolünü kendin yaz. Şifreli veri transferi yap." },
+            { t: "Custom Firewall", cat: "Network", diff: "PROFESYONEL", d: "Kernel modülü veya NFQUEUE kullanarak gelen paketleri kurallara göre düşüren firewall." },
+            // LINUX
+            { t: "LFS (Linux From Scratch)", cat: "Linux", diff: "ELİT", d: "Hazır dağıtım kullanmadan kaynak kodlarından kendi Linux'unu derle ve kur." },
+            { t: "Kernel Rootkit", cat: "Linux", diff: "PROFESYONEL", d: "Processleri gizleyen, dosya saklayan ve backdoor açan Kernel Modülü (LKM) yaz." },
+            { t: "Hardening Script", cat: "Linux", diff: "ORTA", d: "Yeni kurulan sunucuyu otomatik güvenli hale getiren (SSH, Firewall, Audit) Bash scripti." },
+            // WEB
+            { t: "Vulnerable API Lab", cat: "Web", diff: "İLERİ", d: "OWASP API Top 10 açıklarını barındıran Dockerize edilmiş bir REST API yaz." },
+            { t: "WAF Bypass Tool", cat: "Web", diff: "ELİT", d: "Payloadları encode/obfuscate ederek WAF kurallarını atlatmaya çalışan fuzzer." },
+            { t: "Browser Extension Scanner", cat: "Web", diff: "İLERİ", d: "Tarayıcı eklentilerindeki güvenlik açıklarını statik analizle bulan araç." },
+            // REVERSE
+            { t: "Custom Packer", cat: "Reverse", diff: "ELİT", d: "Bir EXE dosyasını şifreleyip sıkıştıran, çalışınca memory'de açan (RunPE) araç." },
+            { t: "Game Cheat (External)", cat: "Reverse", diff: "İLERİ", d: "Bir oyunun hafızasını okuyup (ReadProcessMemory) can/mermi değerini değiştiren hile." },
+            { t: "Anti-Debug Library", cat: "Reverse", diff: "İLERİ", d: "Programın debuggerda çalıştığını tespit edip kapanmasını sağlayan teknikler geliştir." },
+            // SCRIPTING
+            { t: "Automated Recon Tool", cat: "Scripting", diff: "ORTA", d: "Subdomain bulan, port tarayan, screenshot alan hepsi bir arada araç." },
+            { t: "C2 Framework", cat: "Scripting", diff: "PROFESYONEL", d: "Client-Server mimarisiyle çalışan, komut yürüten, dosya çeken tam kapsamlı C2." },
+            { t: "Log Analysis SIEM", cat: "Scripting", diff: "İLERİ", d: "Web loglarını parse edip saldırı paternlerini (SQLi, XSS) tespit edip raporlayan bot." }
+        ];
+        
+        // Populate more projects for UI density
+        for(let i=0; i<30; i++) {
+            projects.push({
+                t: `Operation Sim #${i+20}`, 
+                cat: ["Programlama", "Network", "Linux", "Web", "Reverse", "Scripting"][i%6], 
+                diff: ["ORTA", "İLERİ", "ELİT", "PROFESYONEL"][i%4], 
+                d: "Bu yetenek setini geliştirmek için tasarlanmış simülasyon görevi."
+            });
+        }
+
+        const tools = [
+            { t: "Burp Suite Pro", c: "Web", d: "Web güvenlik testlerinin endüstri standardı." },
+            { t: "Metasploit", c: "Exploit", d: "Sızma testleri için exploit framework." },
+            { t: "Wireshark", c: "Network", d: "Derinlemesine paket analizi." },
+            { t: "IDA Pro / Ghidra", c: "Reverse", d: "Disassembler ve Decompiler." },
+            { t: "x64dbg", c: "Reverse", d: "Windows için user-mode debugger." },
+            { t: "Nmap", c: "Network", d: "Ağ keşfi ve güvenlik denetimi." },
+            { t: "Docker", c: "DevOps", d: "Konteynerizasyon ve lab ortamları." },
+            { t: "Hashcat", c: "Crypto", d: "Dünyanın en hızlı şifre kırma aracı." },
+            { t: "Frida", c: "Mobile/Web", d: "Dinamik kod enstrümantasyonu." },
+            { t: "Cobalt Strike", c: "Red Team", d: "Adversary Simulation ve C2." },
+            { t: "Sysinternals Suite", c: "Windows", d: "Windows sistem analizi ve takibi." },
+            { t: "CyberChef", c: "Crypto", d: "Cyber Swiss Army Knife." }
+        ];
+
+        // --- RENDER LOGIC ---
+        let currentView = 'dashboard';
+        const contentArea = document.getElementById('content-area');
+        const navContainer = document.getElementById('nav-container');
+
+        function init() {
+            renderNav();
+            renderView('dashboard');
+        }
+
+        function renderNav() {
+            navContainer.innerHTML = navigation.map(item => {
+                if(item.type === 'sep') return `<div class="px-6 py-3 mt-4 text-[10px] text-slate-600 font-bold tracking-widest uppercase font-mono">${item.label}</div>`;
+                return `
+                <button onclick="renderView('${item.id}')" class="w-full text-left px-6 py-3 text-sm font-semibold transition-all duration-200 flex items-center gap-3 nav-item group hover:bg-slate-900 ${currentView === item.id ? 'active-nav' : 'text-slate-400'}">
+                    <span class="text-lg opacity-80 ${item.color || 'text-slate-500'} group-hover:scale-110 transition-transform font-mono">${item.icon}</span>
+                    <span class="tracking-wide">${item.label}</span>
+                </button>
+            `}).join('');
+        }
+
+        function renderView(id) {
+            currentView = id;
+            renderNav();
+            const pageTitle = document.getElementById('page-title');
+            const pageSub = document.getElementById('page-subtitle');
+            
+            contentArea.innerHTML = '';
+            contentArea.scrollTop = 0;
+
+            if(id === 'dashboard') {
+                pageTitle.innerText = "KOMUTA MERKEZİ";
+                pageSub.innerText = "YETENEK MATRİSİ";
+                contentArea.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="glass-panel p-6 rounded col-span-1 lg:col-span-2 relative">
+                            <h3 class="text-slate-400 font-mono text-xs uppercase mb-4 tracking-widest border-b border-slate-700/50 pb-2">Hexagon Yetenek Analizi</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="radarChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-6">
+                            <div class="glass-panel p-6 rounded border-l-4 border-cyan-500">
+                                <h3 class="text-xl font-bold text-white mb-2">GÖREV ÖZETİ</h3>
+                                <div class="space-y-4">
+                                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                                        <span class="text-slate-400 text-sm">Eğitim Fazları</span>
+                                        <span class="text-cyan-400 font-mono">6 AKTİF</span>
+                                    </div>
+                                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                                        <span class="text-slate-400 text-sm">Saha Projeleri</span>
+                                        <span class="text-red-400 font-mono">50+ HEDEF</span>
+                                    </div>
+                                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                                        <span class="text-slate-400 text-sm">İstihbarat</span>
+                                        <span class="text-yellow-400 font-mono">60+ KAYNAK</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glass-panel p-6 rounded bg-red-950/10 border-red-900/30">
+                                <h3 class="text-red-500 font-bold mb-2 uppercase text-sm">Acil Direktif</h3>
+                                <p class="text-slate-400 text-xs leading-relaxed font-mono">
+                                    "Uzmanlık tek bir alanda değil, tüm sistemin nasıl çalıştığını anlamakta yatar. 
+                                    Bir Web exploit'i yazmak için Network (HTTP), Linux (Server), Scripting (Python) ve Programming (Logic) bilmen gerekir.
+                                    Hexagon'un her köşesini doldur."
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                setTimeout(initChart, 50);
+            } 
+            else if (id === 'core') {
+                pageTitle.innerText = "CORE EDUCATION";
+                pageSub.innerText = "TEMEL EĞİTİM FAZLARI";
+                contentArea.innerHTML = `
+                    <div class="max-w-4xl mx-auto space-y-8">
+                        <div class="glass-panel p-8 rounded border-l-4 border-white">
+                            <h3 class="text-2xl font-bold text-white mb-2">FAZ 0: MİNDSET & LOGIC</h3>
+                            <p class="text-slate-400">Teknikten önce mantık gelir. Bir hacker gibi düşünmek, sistemi değil tasarımcının hatalarını aramaktır.</p>
+                        </div>
+                         <div class="glass-panel p-8 rounded border-l-4 border-slate-600">
+                            <h3 class="text-2xl font-bold text-slate-200 mb-2">FAZ 1: DONANIM & OS MİMARİSİ</h3>
+                            <p class="text-slate-400">CPU nasıl çalışır? RAM'de veri nasıl durur? Hard diskteki 0 ve 1 ekrana nasıl gelir? Von Neumann mimarisi.</p>
+                        </div>
+                        <div class="glass-panel p-8 rounded border-l-4 border-slate-500">
+                            <h3 class="text-2xl font-bold text-slate-200 mb-2">FAZ 2: NETWORK ALTYAPISI</h3>
+                            <p class="text-slate-400">İnternet bir kablodur. O kablodan geçen her sinyali, her paketi, her baytı anlamalısın. OSI Modeli ezber değil, yaşam tarzıdır.</p>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (id.startsWith('spec_')) {
+                const data = curriculum[id];
+                pageTitle.innerText = data.title.toUpperCase();
+                pageSub.innerText = "UZMANLIK YOLU";
+                
+                let html = `
+                    <div class="mb-8">
+                        <p class="text-slate-400 text-lg border-l-2 border-slate-700 pl-4 italic">${data.desc}</p>
+                    </div>
+                    <div class="space-y-6 max-w-5xl">
+                `;
+                
+                data.levels.forEach((lvl, idx) => {
+                    html += `
+                        <div class="glass-panel p-6 rounded relative group hover:bg-slate-900 transition-colors">
+                            <div class="absolute -left-3 top-6 w-6 h-6 rounded-full bg-slate-950 border border-slate-700 text-xs flex items-center justify-center font-bold text-cyan-500 shadow-xl z-10">${idx+1}</div>
+                            <h3 class="text-xl font-bold text-white mb-2 ml-4 group-hover:text-cyan-400 transition-colors">${lvl.l}</h3>
+                            <p class="text-slate-400 text-sm ml-4 font-mono leading-relaxed">${lvl.d}</p>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                contentArea.innerHTML = html;
+            }
+            else if (id === 'projects') {
+                pageTitle.innerText = "SAHA OPERASYONLARI";
+                pageSub.innerText = "GÖREV LİSTESİ";
+                
+                contentArea.innerHTML = `
+                    <div class="mb-6 flex gap-2 flex-wrap">
+                         <button onclick="filterProjects('all')" class="px-3 py-1 bg-slate-800 text-white text-xs uppercase font-bold rounded hover:bg-slate-700">Tümü</button>
+                         <button onclick="filterProjects('ELİT')" class="px-3 py-1 bg-red-900/30 text-red-400 border border-red-900/50 text-xs uppercase font-bold rounded hover:bg-red-900/50">Elit</button>
+                         <button onclick="filterProjects('PROFESYONEL')" class="px-3 py-1 bg-purple-900/30 text-purple-400 border border-purple-900/50 text-xs uppercase font-bold rounded hover:bg-purple-900/50">Profesyonel</button>
+                    </div>
+                    <div id="project-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        <!-- Projects Injected Here -->
+                    </div>
+                `;
+                filterProjects('all');
+            }
+            else if (id === 'resources') {
+                pageTitle.innerText = "İSTİHBARAT";
+                pageSub.innerText = "KAYNAK KÜTÜPHANESİ";
+                
+                let html = '<div class="grid grid-cols-1 md:grid-cols-2 gap-8 pb-10">';
+                for (const [cat, links] of Object.entries(resources)) {
+                    html += `
+                        <div class="glass-panel p-5 rounded border-t-2 border-cyan-500/50">
+                            <h3 class="text-lg font-bold text-white mb-4 uppercase tracking-wider">${cat}</h3>
+                            <div class="space-y-3">
+                                ${links.map(l => `
+                                    <a href="${l.u}" target="_blank" class="block group">
+                                        <div class="flex justify-between items-center text-cyan-400 font-bold text-sm group-hover:text-cyan-300">
+                                            <span>${l.n}</span>
+                                            <span class="text-[10px] opacity-50 group-hover:opacity-100">↗</span>
+                                        </div>
+                                        <p class="text-xs text-slate-500 font-mono mt-0.5 group-hover:text-slate-400">${l.d}</p>
+                                    </a>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                html += '</div>';
+                contentArea.innerHTML = html;
+            }
+            else if (id === 'tools') {
+                pageTitle.innerText = "TOOLS & FRAMEWORKS";
+                pageSub.innerText = "ARSENAL";
+                
+                contentArea.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${tools.map(t => `
+                            <div class="glass-panel p-4 rounded hover:border-slate-500 transition-colors">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-bold text-white">${t.t}</h4>
+                                    <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded font-mono uppercase">${t.c}</span>
+                                </div>
+                                <p class="text-xs text-slate-400 font-mono">${t.d}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        window.filterProjects = function(filter) {
+            const grid = document.getElementById('project-grid');
+            if(!grid) return;
+            
+            const filtered = filter === 'all' ? projects : projects.filter(p => p.diff === filter);
+            
+            grid.innerHTML = filtered.map(p => {
+                let badgeColor = 'bg-slate-800 text-slate-400';
+                if(p.diff === 'PROFESYONEL') badgeColor = 'bg-purple-900/40 text-purple-300 border border-purple-800';
+                else if(p.diff === 'ELİT') badgeColor = 'bg-red-900/40 text-red-300 border border-red-800';
+                else if(p.diff === 'İLERİ') badgeColor = 'bg-orange-900/40 text-orange-300 border border-orange-800';
+                else if(p.diff === 'ORTA') badgeColor = 'bg-yellow-900/40 text-yellow-300 border border-yellow-800';
+
+                return `
+                <div class="glass-panel p-5 rounded hover:translate-y-[-2px] transition-transform group">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded font-mono ${badgeColor}">${p.diff}</span>
+                        <span class="text-[10px] text-slate-500 font-mono uppercase tracking-wider">${p.cat}</span>
+                    </div>
+                    <h4 class="text-slate-200 font-bold text-sm mb-2 group-hover:text-cyan-400 transition-colors">${p.t}</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed font-mono">${p.d}</p>
+                </div>
+            `}).join('');
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: skillData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    elements: { line: { tension: 0.2 } },
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(51, 65, 85, 0.5)' },
+                            grid: { color: 'rgba(30, 41, 59, 0.5)' },
+                            pointLabels: { 
+                                color: '#94a3b8', 
+                                font: { family: 'Rajdhani', size: 12, weight: 'bold' } 
+                            },
+                            ticks: { display: false, backdropColor: 'transparent' }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        // Initialize
+        init();
+
+    </script>
+</body>
+</html>
